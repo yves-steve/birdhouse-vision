@@ -106,7 +106,7 @@ Relay Output:
 
 ```
                     🌐 Home Router
-                    192.168.1.1
+                    <router-ip>
                     (2.4 GHz WiFi)
                          │
             ┌────────────┼────────────┐
@@ -360,7 +360,7 @@ choco install rpi-imager
    ping birdhouse-camera.local
    
    # Or use your router's admin page to find the IP
-   # Usually: http://192.168.1.1 or http://192.168.0.1
+   # Visit http://<router-ip> using your router's IP address
    
    # Or scan network (if nmap installed)
    nmap -sn 192.168.1.0/24
