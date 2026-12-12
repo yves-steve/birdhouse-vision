@@ -4,50 +4,46 @@ Complete step-by-step guide to set up your birdhouse camera system from scratch.
 
 ## System Architecture Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    BIRDHOUSE VISION SYSTEM (WiFi)                   │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph OUTDOOR["Outdoor (Birdhouse)"]
+        SOLAR["50W solar panel"] --> MPPT["MPPT controller"]
+        MPPT --> BATTERY["12V 10Ah battery<br/>4-7 days autonomy"]
+        BATTERY --> BUCK["Buck converter<br/>12V to 5V"]
+        BUCK --> PI["Camera Pi<br/>Pi Zero 2 W<br/>NoIR camera · PIR sensor · IR LEDs · relay"]
+    end
 
-    🏡 OUTDOOR (Birdhouse)                   🏠 HOME (Indoor)
-    ┌──────────────────┐                     ┌────────────────┐
-    │  Camera Pi       │       WiFi (15m)    │  Home Router   │
-    │  (Pi Zero 2 W)   │◄────────────────────►│  192.168.1.1   │
-    │                  │                     └────────┬───────┘
-    │  - NoIR Camera   │                              │ Ethernet
-    │  - PIR Sensor    │                              ▼
-    │  - IR LEDs       │         🌞 Solar            ┌────────────────┐
-    │  - Relay Module  │            Panel (50W)      │  NAS Pi 4      │
-    └──────────────────┘            Battery          │  (8GB RAM)     │
-         │                          (12V 10Ah)       │  💾 1TB SSD    │
-         │ Solar Cables              MPPT Controller │                │
-         ▼                           Buck Converter  │  (Local storage│
-    🔋 Extended Battery              (12V→5V)        │   before cloud)│
-       (4-7 days autonomy)                           └────────────────┘
+    subgraph HOME["Home (Indoor)"]
+        ROUTER["Home router"]
+        NAS["NAS Pi 4<br/>8GB RAM · 1TB SSD<br/>Local storage"]
+    end
+
+    AWS["Optional AWS S3 / Rekognition"]
+
+    PI -->|WiFi · 15m range| ROUTER
+    ROUTER -->|Ethernet| NAS
+    NAS -->|Optional cloud upload| AWS
 ```
 
 ### Data Flow (Motion-Activated)
 
-```
-1. PIR Sensor → Detects motion (GPIO4 signal)
-         ↓
-2. Python script → Reads GPIO HIGH
-         ↓
-3. GPIO17 → Triggers relay
-         ↓
-4. IR LEDs → Turn ON (12V from battery)
-         ↓
-5. Camera Module → Captures image (NoIR, 12MP)
-         ↓
-6. Pi Zero → Saves locally (microSD backup)
-         ↓
-7. WiFi upload → Sends to home NAS Pi 4
-         ↓
-8. NAS Pi 4 → Stores on 1TB SSD (local storage)
-         ↓
-9. (Optional) → Cloud upload to AWS S3/Rekognition
-         ↓
-10. After 10s → Relay OFF, LEDs powerdown
+```mermaid
+flowchart TD
+    PIR["PIR sensor detects motion<br/>(GPIO4 signal)"]
+    SCRIPT["Python script reads GPIO HIGH"]
+    GPIO["GPIO17 triggers relay"]
+    RELAY_ON["Relay ON"]
+    IR["IR LEDs turn on<br/>(12V from battery)"]
+    CAMERA["Camera captures image<br/>(NoIR, 12MP)"]
+    LOCAL["Pi Zero saves locally<br/>(microSD backup)"]
+    UPLOAD["WiFi upload to home NAS Pi 4"]
+    NAS["NAS stores image on 1TB SSD"]
+    AWS["AWS S3 / Rekognition"]
+    RELAY_OFF["Relay OFF; LEDs power down"]
+
+    PIR --> SCRIPT --> GPIO --> RELAY_ON --> IR --> CAMERA --> LOCAL --> UPLOAD --> NAS
+    NAS -->|Optional cloud upload| AWS
+    RELAY_ON -->|After 10 seconds| RELAY_OFF
 ```
 
 ### Hardware Connections - Camera Pi (Pi Zero 2 W H)

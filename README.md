@@ -21,21 +21,27 @@ I wanted to see what birds visit my garden birdhouse without disturbing them. Co
 
 ## How It Works
 
-```
-🏡 OUTDOOR (Birdhouse)               🏠 HOME (Indoor)              ☁️ CLOUD (Optional)
-┌──────────────────┐                 ┌──────────────┐            ┌──────────┐
-│  Camera Pi       │     WiFi        │  Home Router │            │   AWS    │
-│  (Pi Zero 2 W)   │◄───────────────►│ 192.168.1.1  │            │Rekognition│
-│                  │   (15m range)   └──────┬───────┘            │          │
-│  📷 NoIR Camera  │                        │ Ethernet           │  🤖 AI   │
-│  🔍 PIR Sensor   │                        ▼                    │          │
-│  💡 IR LEDs      │                 ┌──────────────┐   WiFi     │          │
-│  🔋 Solar Panel  │                 │   NAS Pi 4   │◄──────────►│          │
-│     Battery      │                 │  (8GB RAM)   │            │          │
-└──────────────────┘                 │ 💾 1TB SSD   │            └──────────┘
-       ▲                             └──────────────┘
-       │ 12V Power
-       ☀️ Solar (50W)
+```mermaid
+flowchart LR
+    subgraph OUTDOOR["Outdoor (Birdhouse)"]
+        SOLAR["50W solar panel"] --> MPPT["MPPT controller"]
+        MPPT --> BATTERY["12V battery"]
+        BATTERY --> BUCK["12V-to-5V buck converter"]
+        BUCK --> PI["Camera Pi<br/>Pi Zero 2 W<br/>NoIR camera · PIR sensor · IR LEDs"]
+    end
+
+    subgraph HOME["Home (Indoor)"]
+        ROUTER["Home router"]
+        NAS["NAS Pi 4<br/>8GB RAM · 1TB SSD"]
+    end
+
+    subgraph CLOUD["Optional cloud"]
+        AWS["AWS S3 / Rekognition"]
+    end
+
+    PI -->|WiFi · 15m range| ROUTER
+    ROUTER -->|Ethernet| NAS
+    NAS -->|Optional cloud upload| AWS
 ```
 
 1. **PIR sensor** detects motion near the birdhouse entrance
